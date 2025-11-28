@@ -4,15 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Silent Vale Apparitions - Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body { margin: 0; background-color: #0d0d1a; display: flex; justify-content: center; align-items: center; height: 100vh; color: #eee; font-family: sans-serif; }
-        canvas { background-color: #0d0d1a; border: 2px solid #334; }
-        .screen { display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
-        .screen.active { display: flex; }
-        h1 { font-size: 3em; margin-bottom: 0.5em; }
-        p { font-size: 1.2em; max-width: 500px; line-height: 1.5em; }
-        button { font-size: 1.5em; padding: 10px 20px; margin: 10px; cursor: pointer; background-color: #334; border: 2px solid #556; color: #eee; }
-        #game-ui { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 1.5em; color: #fff; text-shadow: 1px 1px 2px black; }
+        body { 
+            margin: 0; 
+            background-color: #0d0d1a; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            color: #eee; 
+            font-family: 'Spectral', serif; 
+        }
+        canvas { 
+            background-color: #0d0d1a; 
+            border: 2px solid #334; 
+        }
+        .screen { 
+            display: none; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center; 
+            background: rgba(13, 13, 26, 0.8);
+            padding: 2em;
+        }
+        .screen.active { 
+            display: flex; 
+        }
+        h1 { 
+            font-size: 3.5em; 
+            margin-bottom: 0.5em; 
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+        p { 
+            font-size: 1.2em; 
+            max-width: 500px; 
+            line-height: 1.6em; 
+        }
+        button { 
+            font-size: 1.5em; 
+            padding: 10px 20px; 
+            margin: 10px; 
+            cursor: pointer; 
+            background-color: #334; 
+            border: 2px solid #556; 
+            color: #eee; 
+            font-family: 'Spectral', serif;
+            border-radius: 5px;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        button:hover {
+            background-color: #4a4a6a;
+            border-color: #7c7ca0;
+        }
+        #game-ui { 
+            position: absolute; 
+            top: 20px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            font-size: 1.8em; 
+            color: #fff; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7); 
+        }
     </style>
 </head>
 <body>
@@ -64,11 +121,13 @@
         let gameState = 'start';
         let gameLoop;
 
-        const player = { x: 576, y: 324, size: 24, speed: 3, lanternOn: false };
+        const player = { x: 576, y: 324, width: 20, height: 30, speed: 3, lanternOn: false };
         const shadow = { x: 800, y: 200, size: 30, speed: 1.5, patrolPoints: [{x: 800, y: 200}, {x: 800, y: 450}], targetIndex: 1 };
         let memories = [];
         const totalMemories = 4;
         let memoriesFound = 0;
+        let particles = [];
+        const PARTICLE_COUNT = 50;
 
         const keys = { w: false, a: false, s: false, d: false };
 
@@ -117,7 +176,7 @@
         
         function checkDefeat(p, s) {
             const dist = Math.hypot(p.x - s.x, p.y - s.y);
-            if (dist < p.size + s.size) {
+            if (dist < p.width / 2 + s.size) {
                 gameState = 'defeat';
                 cancelAnimationFrame(gameLoop);
                 ui.defeatScore.textContent = `You found ${memoriesFound} out of ${totalMemories} memories.`;
@@ -155,11 +214,10 @@
                     mem.revealed = true;
                     if (mem.alpha < 1) mem.alpha += 0.05;
                 } else {
-                    mem.revealed = false;
                     if (mem.alpha > 0) mem.alpha -= 0.05;
                 }
 
-                if (mem.revealed && distToPlayer < player.size + mem.size) {
+                if (mem.revealed && distToPlayer < player.width / 2 + mem.size) {
                     mem.collected = true;
                     memoriesFound++;
                     updateUI();
@@ -167,6 +225,15 @@
                 }
             });
             
+            // Particle movement
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if (p.y < 0) {
+                    p.y = canvas.height;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+
             checkDefeat(player, shadow);
 
             draw();
@@ -174,38 +241,77 @@
         }
 
         function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            // Background
+            ctx.fillStyle = '#0d0d1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw lantern light
+            // Particles
+            ctx.fillStyle = 'rgba(200, 200, 220, 0.1)';
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Lantern light
             if (player.lanternOn) {
-                const gradient = ctx.createRadialGradient(player.x, player.y, 10, player.x, player.y, 128);
+                const flicker = Math.random() * 8 - 4;
+                const gradient = ctx.createRadialGradient(player.x, player.y, 10, player.x, player.y, 128 + flicker);
                 gradient.addColorStop(0, 'rgba(255, 245, 180, 0.4)');
                 gradient.addColorStop(1, 'rgba(255, 245, 180, 0)');
                 ctx.fillStyle = gradient;
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
             }
 
-            // Draw memories
+            // Memories
             memories.forEach(mem => {
                 if (mem.alpha > 0 && !mem.collected) {
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(80, 180, 255, 0.8)';
+                    ctx.shadowBlur = 15;
                     ctx.fillStyle = `rgba(80, 180, 255, ${mem.alpha})`;
                     ctx.beginPath();
                     ctx.arc(mem.x, mem.y, mem.size, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.restore();
                 }
             });
 
-            // Draw shadow
-            ctx.fillStyle = 'rgba(50, 25, 75, 0.7)';
+            // Shadow
+            const pulse = Math.sin(Date.now() * 0.002) * 3;
+            const shadowSize = shadow.size + pulse;
+            const shadowGradient = ctx.createRadialGradient(shadow.x, shadow.y, 0, shadow.x, shadow.y, shadowSize);
+            shadowGradient.addColorStop(0, 'rgba(100, 50, 150, 0.8)');
+            shadowGradient.addColorStop(1, 'rgba(50, 25, 75, 0)');
+            ctx.fillStyle = shadowGradient;
             ctx.beginPath();
-            ctx.arc(shadow.x, shadow.y, shadow.size, 0, Math.PI * 2);
+            ctx.arc(shadow.x, shadow.y, shadowSize, 0, Math.PI * 2);
             ctx.fill();
 
-            // Draw player
+            // Player
             ctx.fillStyle = '#cce6ff';
             ctx.beginPath();
-            ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+            ctx.ellipse(player.x, player.y, player.width / 2, player.height / 2, 0, 0, Math.PI * 2);
             ctx.fill();
+            
+            // Vignette
+            const vignette = ctx.createRadialGradient(canvas.width/2, canvas.height/2, canvas.width/2.5, canvas.width/2, canvas.height/2, canvas.width/1.5);
+            vignette.addColorStop(0, 'rgba(0,0,0,0)');
+            vignette.addColorStop(1, 'rgba(0,0,0,0.5)');
+            ctx.fillStyle = vignette;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function init() {
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.5,
+                    speed: Math.random() * 0.2 + 0.1
+                });
+            }
+            showScreen('start');
         }
 
         // Event Listeners
@@ -239,14 +345,13 @@
             });
         });
         
-        // A real 'close' button doesn't make sense in a browser tab
         [document.getElementById('close-btn-start'), document.getElementById('close-btn-victory'), document.getElementById('close-btn-defeat')].forEach(btn => {
             btn.addEventListener('click', () => {
                 document.body.innerHTML = '<h1 style="text-align: center;">Game Closed</h1><p style="text-align: center;">You can close this browser tab.</p>';
             });
         });
 
-        showScreen('start');
+        init();
     </script>
 </body>
 </html>
