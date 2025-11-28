@@ -1,0 +1,61 @@
+[gd_scene load_steps=5 format=3 uid="uid://d0g8v1h2w3y4z"]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_f8v0h"]
+[ext_resource type="PackedScene" uid="uid://c54646546hyrw" path="res://scenes/Player.tscn" id="2_f8v0i"]
+[ext_resource type="PackedScene" uid="uid://b2w74q8g2v01k" path="res://scenes/MemoryFragment.tscn" id="3_f8v0j"]
+[ext_resource type="PackedScene" uid="uid://c6x0g8v1h2w3y" path="res://scenes/WhisperingShadow.tscn" id="4_f8v0k"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_f8v0h")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.05, 0.05, 0.1, 1)
+
+[node name="Player" parent="." instance=ExtResource("2_f8v0i")]
+position = Vector2(576, 324)
+
+[node name="Memories" type="Node2D" parent="."]
+
+[node name="MemoryFragment" parent="Memories" instance=ExtResource("3_f8v0j")]
+position = Vector2(150, 150)
+
+[node name="MemoryFragment2" parent="Memories" instance=ExtResource("3_f8v0j")]
+position = Vector2(950, 500)
+
+[node name="MemoryFragment3" parent="Memories" instance=ExtResource("3_f8v0j")]
+position = Vector2(200, 550)
+
+[node name="MemoryFragment4" parent="Memories" instance=ExtResource("3_f8v0j")]
+position = Vector2(1000, 100)
+
+[node name="Hazards" type="Node2D" parent="."]
+
+[node name="WhisperingShadow" parent="Hazards" instance=ExtResource("4_f8v0k")]
+position = Vector2(800, 200)
+patrol_points = [NodePath("../PatrolPoints/Marker2D"), NodePath("../PatrolPoints/Marker2D2")]
+
+[node name="PatrolPoints" type="Node2D" parent="Hazards"]
+
+[node name="Marker2D" type="Marker2D" parent="Hazards/PatrolPoints"]
+position = Vector2(800, 200)
+
+[node name="Marker2D2" type="Marker2D" parent="Hazards/PatrolPoints"]
+position = Vector2(800, 450)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="MemoriesLabel" type="Label" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 20.0
+offset_right = 150.0
+offset_bottom = 46.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 24
+text = "Memories Found: 0 / 4"
+horizontal_alignment = 1
+vertical_alignment = 1

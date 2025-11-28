@@ -1,0 +1,48 @@
+{
+  "game": {
+    "name": "Silent Vale Apparitions",
+    "type": "2D",
+    "genre": "adventure",
+    "description": "A top-down atmospheric mystery game where the player uses a lantern to reveal and collect hidden memories while avoiding ghostly hazards."
+  },
+  "settings": {
+    "window": {
+      "width": 1152,
+      "height": 648
+    },
+    "physics": {
+      "gravity": 0
+    }
+  },
+  "player": {
+    "name": "Investigator",
+    "speed": 150,
+    "abilities": [
+      "move",
+      "use_lantern"
+    ]
+  },
+  "entities": {
+    "enemies": [
+      {
+        "name": "WhisperingShadow",
+        "speed": 75,
+        "damage": 100,
+        "behavior": "patrol"
+      }
+    ],
+    "collectibles": [
+      {
+        "name": "MemoryFragment",
+        "value": 1
+      }
+    ]
+  },
+  "logic": {
+    "winCondition": "collect_all_memories",
+    "loseCondition": "touch_shadow",
+    "scoring": {
+      "pointsPerCollectible": 1
+    }
+  }
+}

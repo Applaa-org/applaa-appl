@@ -1,0 +1,57 @@
+[gd_scene load_steps=7 format=3 uid="uid://b2w74q8g2v01k"]
+
+[ext_resource type="Script" path="res://scripts/MemoryFragment.gd" id="1_44q0g"]
+[ext_resource type="Texture2D" uid="uid://dsy1wo1l4n3qg" path="res://icon.svg" id="2_4750u"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_q3v0g"]
+radius = 32.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_y7f0u"]
+radius = 48.0
+
+[sub_resource type="Animation" id="Animation_c7v0h"]
+resource_name = "reveal"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_x7v0i"]
+_data = {
+"collect": SubResource("Animation_c7v0h"),
+"reveal": SubResource("Animation_c7v0h")
+}
+
+[node name="MemoryFragment" type="Area2D" groups=["memory_fragment"]]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_44q0g")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.5, 0.8, 1, 1)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_4750u")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_q3v0g")
+
+[node name="RevealArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RevealArea"]
+shape = SubResource("CircleShape2D_y7f0u")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_x7v0i")
+}

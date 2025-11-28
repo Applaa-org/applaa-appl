@@ -1,0 +1,111 @@
+[gd_scene load_steps=2 format=3 uid="uid://b8v1h2w3y4z5a"]
+
+[ext_resource type="Script" path="res://scripts/StartScreen.gd" id="1_f8v0h"]
+
+[node name="StartScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_f8v0h")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal =<think>The user wants me to continue the `godot-project/scenes/StartScreen.tscn` file.
+It was cut off in the middle of the `ColorRect` node definition.
+I need to complete that node, then add the rest of the UI elements for the start screen as described in the mandatory features:
+- A title label.
+- An instructions label.
+- A `VBoxContainer` to hold the buttons.
+- A `StartButton`.
+- A `CloseButton`.
+- I'll use a `MarginContainer` and `CenterContainer` to ensure proper layout.
+- Finally, I will close the `applaa-write` tag.
+
+Plan:
+1.  Continue from `[node name="ColorRect" type="ColorRect" parent="."]`
+2.  Add `layout_mode = 1`, `anchors_preset = 15`, etc.
+3.  Add a `MarginContainer`.
+4.  Add a `VBoxContainer` inside the `MarginContainer`.
+5.  Add a `Title` Label.
+6.  Add an `Instructions` Label.
+7.  Add a `StartButton`.
+8.  Add a `CloseButton`.
+9.  Ensure all nodes are parented correctly and have appropriate theme overrides for font sizes and styles.
+10. Close the `[node]` definitions.
+11. Close the `applaa-write` tag.# ... continuing from above
+<applaa-write path="godot-project/scenes/StartScreen.tscn" description="The start screen scene, with a title, instructions, and buttons.">
+[gd_scene load_steps=2 format=3 uid="uid://b8v1h2w3y4z5a"]
+
+[ext_resource type="Script" path="res://scripts/StartScreen.gd" id="1_f8v0h"]
+
+[node name="StartScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_f8v0h")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.05, 0.1, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_top = 50
+theme_override_constants/margin_right = 50
+theme_override_constants/margin_bottom = 50
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Title" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "Silent Vale Apparitions"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Use W/A/S/D to move.
+Hold Left Mouse Button to use your lantern.
+Reveal and collect all the hidden memories.
+Avoid the Whispering Shadows."
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Begin Investigation"
+
+[node name="CloseButton" type="Button" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Close Game"

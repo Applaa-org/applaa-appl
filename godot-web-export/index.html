@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silent Vale Apparitions - Preview</title>
+    <style>
+        body { margin: 0; background-color: #0d0d1a; display: flex; justify-content: center; align-items: center; height: 100vh; color: #eee; font-family: sans-serif; }
+        canvas { background-color: #0d0d1a; border: 2px solid #334; }
+        .screen { display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .screen.active { display: flex; }
+        h1 { font-size: 3em; margin-bottom: 0.5em; }
+        p { font-size: 1.2em; max-width: 500px; line-height: 1.5em; }
+        button { font-size: 1.5em; padding: 10px 20px; margin: 10px; cursor: pointer; background-color: #334; border: 2px solid #556; color: #eee; }
+        #game-ui { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font-size: 1.5em; color: #fff; text-shadow: 1px 1px 2px black; }
+    </style>
+</head>
+<body>
+    <div id="start-screen" class="screen active">
+        <h1>Silent Vale Apparitions</h1>
+        <p>Use W/A/S/D to move.<br>Hold Left Mouse Button to use your lantern.<br>Reveal and collect all the hidden memories.<br>Avoid the Whispering Shadows.</p>
+        <button id="start-btn">Begin Investigation</button>
+        <button id="close-btn-start">Close Game</button>
+    </div>
+
+    <div id="game-container" style="display: none; position: relative;">
+        <canvas id="game-canvas" width="1152" height="648"></canvas>
+        <div id="game-ui">Memories Found: 0 / 4</div>
+    </div>
+
+    <div id="victory-screen" class="screen">
+        <h1>The Vale's Secrets Revealed</h1>
+        <p id="victory-score"></p>
+        <button id="restart-btn-victory">Investigate Again</button>
+        <button id="main-menu-btn-victory">Main Menu</button>
+        <button id="close-btn-victory">Close Game</button>
+    </div>
+
+    <div id="defeat-screen" class="screen">
+        <h1>Lost to the Shadows</h1>
+        <p id="defeat-score"></p>
+        <button id="restart-btn-defeat">Try Again</button>
+        <button id="main-menu-btn-defeat">Main Menu</button>
+        <button id="close-btn-defeat">Close Game</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const screens = {
+            start: document.getElementById('start-screen'),
+            game: document.getElementById('game-container'),
+            victory: document.getElementById('victory-screen'),
+            defeat: document.getElementById('defeat-screen')
+        };
+
+        const ui = {
+            memoriesLabel: document.getElementById('game-ui'),
+            victoryScore: document.getElementById('victory-score'),
+            defeatScore: document.getElementById('defeat-score')
+        };
+
+        let gameState = 'start';
+        let gameLoop;
+
+        const player = { x: 576, y: 324, size: 24, speed: 3, lanternOn: false };
+        const shadow = { x: 800, y: 200, size: 30, speed: 1.5, patrolPoints: [{x: 800, y: 200}, {x: 800, y: 450}], targetIndex: 1 };
+        let memories = [];
+        const totalMemories = 4;
+        let memoriesFound = 0;
+
+        const keys = { w: false, a: false, s: false, d: false };
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.classList.remove('active'));
+            screens[screenName].style.display = 'flex';
+            if (screenName === 'game') {
+                 screens.game.style.display = 'block';
+            } else {
+                 screens[screenName].classList.add('active');
+            }
+        }
+
+        function resetGame() {
+            player.x = 576;
+            player.y = 324;
+            memoriesFound = 0;
+            memories = [
+                { x: 150, y: 150, size: 16, revealed: false, collected: false, alpha: 0 },
+                { x: 950, y: 500, size: 16, revealed: false, collected: false, alpha: 0 },
+                { x: 200, y: 550, size: 16, revealed: false, collected: false, alpha: 0 },
+                { x: 1000, y: 100, size: 16, revealed: false, collected: false, alpha: 0 }
+            ];
+            updateUI();
+        }
+
+        function startGame() {
+            resetGame();
+            showScreen('game');
+            gameState = 'playing';
+            gameLoop = requestAnimationFrame(update);
+        }
+
+        function updateUI() {
+            ui.memoriesLabel.textContent = `Memories Found: ${memoriesFound} / ${totalMemories}`;
+        }
+
+        function checkVictory() {
+            if (memoriesFound >= totalMemories) {
+                gameState = 'victory';
+                cancelAnimationFrame(gameLoop);
+                ui.victoryScore.textContent = `You uncovered all ${totalMemories} memories.`;
+                showScreen('victory');
+            }
+        }
+        
+        function checkDefeat(p, s) {
+            const dist = Math.hypot(p.x - s.x, p.y - s.y);
+            if (dist < p.size + s.size) {
+                gameState = 'defeat';
+                cancelAnimationFrame(gameLoop);
+                ui.defeatScore.textContent = `You found ${memoriesFound} out of ${totalMemories} memories.`;
+                showScreen('defeat');
+            }
+        }
+
+        function update() {
+            if (gameState !== 'playing') return;
+
+            // Player movement
+            if (keys.w) player.y -= player.speed;
+            if (keys.s) player.y += player.speed;
+            if (keys.a) player.x -= player.speed;
+            if (keys.d) player.x += player.speed;
+
+            // Shadow movement
+            const target = shadow.patrolPoints[shadow.targetIndex];
+            const dx = target.x - shadow.x;
+            const dy = target.y - shadow.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < shadow.speed) {
+                shadow.targetIndex = (shadow.targetIndex + 1) % shadow.patrolPoints.length;
+            } else {
+                shadow.x += (dx / dist) * shadow.speed;
+                shadow.y += (dy / dist) * shadow.speed;
+            }
+
+            // Memory logic
+            memories.forEach(mem => {
+                if (mem.collected) return;
+                const distToPlayer = Math.hypot(player.x - mem.x, player.y - mem.y);
+                
+                if (player.lanternOn && distToPlayer < 128) {
+                    mem.revealed = true;
+                    if (mem.alpha < 1) mem.alpha += 0.05;
+                } else {
+                    mem.revealed = false;
+                    if (mem.alpha > 0) mem.alpha -= 0.05;
+                }
+
+                if (mem.revealed && distToPlayer < player.size + mem.size) {
+                    mem.collected = true;
+                    memoriesFound++;
+                    updateUI();
+                    checkVictory();
+                }
+            });
+            
+            checkDefeat(player, shadow);
+
+            draw();
+            gameLoop = requestAnimationFrame(update);
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw lantern light
+            if (player.lanternOn) {
+                const gradient = ctx.createRadialGradient(player.x, player.y, 10, player.x, player.y, 128);
+                gradient.addColorStop(0, 'rgba(255, 245, 180, 0.4)');
+                gradient.addColorStop(1, 'rgba(255, 245, 180, 0)');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            // Draw memories
+            memories.forEach(mem => {
+                if (mem.alpha > 0 && !mem.collected) {
+                    ctx.fillStyle = `rgba(80, 180, 255, ${mem.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(mem.x, mem.y, mem.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // Draw shadow
+            ctx.fillStyle = 'rgba(50, 25, 75, 0.7)';
+            ctx.beginPath();
+            ctx.arc(shadow.x, shadow.y, shadow.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw player
+            ctx.fillStyle = '#cce6ff';
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Event Listeners
+        window.addEventListener('keydown', e => {
+            if (e.key === 'w' || e.key === 'W') keys.w = true;
+            if (e.key === 'a' || e.key === 'A') keys.a = true;
+            if (e.key === 's' || e.key === 'S') keys.s = true;
+            if (e.key === 'd' || e.key === 'D') keys.d = true;
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.key === 'w' || e.key === 'W') keys.w = false;
+            if (e.key === 'a' || e.key === 'A') keys.a = false;
+            if (e.key === 's' || e.key === 'S') keys.s = false;
+            if (e.key === 'd' || e.key === 'D') keys.d = false;
+        });
+
+        canvas.addEventListener('mousedown', e => { if (e.button === 0) player.lanternOn = true; });
+        window.addEventListener('mouseup', e => { if (e.button === 0) player.lanternOn = false; });
+        
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        
+        [document.getElementById('restart-btn-victory'), document.getElementById('restart-btn-defeat')].forEach(btn => {
+            btn.addEventListener('click', startGame);
+        });
+
+        [document.getElementById('main-menu-btn-victory'), document.getElementById('main-menu-btn-defeat')].forEach(btn => {
+            btn.addEventListener('click', () => {
+                showScreen('start');
+                gameState = 'start';
+            });
+        });
+        
+        // A real 'close' button doesn't make sense in a browser tab
+        [document.getElementById('close-btn-start'), document.getElementById('close-btn-victory'), document.getElementById('close-btn-defeat')].forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.body.innerHTML = '<h1 style="text-align: center;">Game Closed</h1><p style="text-align: center;">You can close this browser tab.</p>';
+            });
+        });
+
+        showScreen('start');
+    </script>
+</body>
+</html>
